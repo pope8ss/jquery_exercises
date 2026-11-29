@@ -1,0 +1,8 @@
+{
+  "appId": "com.fishbowlgame.app",
+  "appName": "Fishbowl",
+  "webDir": "www",
+  "backgroundColor": "#071f38",
+  "ios": { "contentInset": "never", "backgroundColor": "#071f38" },
+  "android": { "backgroundColor": "#071f38" }
+}
