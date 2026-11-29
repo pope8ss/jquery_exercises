@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b2a4a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Fishbowl</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.webp">
+  <link rel="apple-touch-icon" href="icons/icon-512.webp">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <main id="app">
+
+    <!-- HOME -->
+    <section class="screen" id="screen-home">
+      <div class="home-hero">
+        <div class="bowl-logo" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd4ff"/><stop offset="1" stop-color="#1a7fd1"/></linearGradient></defs>
+            <path d="M30 22h60v8c18 10 26 26 26 42 0 26-22 40-56 40S4 98 4 72c0-16 8-32 26-42z" fill="rgba(255,255,255,.14)" stroke="#bfefff" stroke-width="4"/>
+            <path d="M9 70c10-6 22 4 34-2s22-6 32 0 22 6 36-2c2 22-18 38-51 38S7 92 9 70z" fill="url(#w)"/>
+            <g transform="translate(46 76)"><path d="M0 8c8-10 22-10 30 0-8 10-22 10-30 0z" fill="#ff8a5c"/><path d="M28 8l10-8v16z" fill="#ff8a5c"/><circle cx="8" cy="6" r="2.4" fill="#0b2a4a"/></g>
+            <rect x="26" y="16" width="68" height="10" rx="5" fill="#bfefff"/>
+          </svg>
+        </div>
+        <h1 class="logo-type">Fishbowl</h1>
+        <p class="tagline">Describe it. Act it. One word.</p>
+      </div>
+      <div class="stack">
+        <button class="btn btn-primary btn-xl" data-action="new-game">New Game</button>
+        <button class="btn btn-ghost hidden" id="btn-resume" data-action="resume">Resume Game</button>
+        <button class="btn btn-ghost" data-action="show-rules">How to Play</button>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section class="screen" id="screen-rules">
+      <header class="bar"><button class="icon-btn" data-action="back-home" aria-label="Back">&#8249;</button><h2>How to Play</h2><span></span></header>
+      <div class="scroll">
+        <ol class="rules-list">
+          <li><b>Split into 2 teams.</b> Give them names.</li>
+          <li><b>Everyone writes 3 words</b> in secret: a person, place, or thing. They all go into the fishbowl.</li>
+          <li><b>Take turns.</b> Teams alternate. On your turn you have <b>1 minute</b> to get your own team to guess as many words as you can.</li>
+          <li><b>Got it?</b> Tap <i>Got it</i> and the word is saved for your team. A new word is drawn right away.</li>
+        </ol>
+        <div class="round-cards">
+          <div class="round-card r1"><span class="rnum">Round 1</span><b>Describe It</b><p>Say anything you want, except the word itself.</p></div>
+          <div class="round-card r2"><span class="rnum">Round 2</span><b>Act It Out</b><p>No talking at all. Charades only.</p></div>
+          <div class="round-card r3"><span class="rnum">Round 3</span><b>One Word</b><p>You may say exactly one word. Not the answer.</p></div>
+        </div>
+        <p class="muted small">The same words are used in every round, so by Round 3 everyone knows them. Most total words wins.</p>
+      </div>
+    </section>
+
+    <!-- SETUP: TEAMS -->
+    <section class="screen" id="screen-teams">
+      <header class="bar"><button class="icon-btn" data-action="back-home" aria-label="Back">&#8249;</button><h2>Teams</h2><span class="step">1 / 2</span></header>
+      <div class="scroll">
+        <label class="field team-a-field"><span>Team 1 name</span><input id="team-a-name" maxlength="18" autocomplete="off" placeholder="Sharks"></label>
+        <label class="field team-b-field"><span>Team 2 name</span><input id="team-b-name" maxlength="18" autocomplete="off" placeholder="Octopi"></label>
+
+        <h3 class="section-title">Settings</h3>
+        <div class="setting">
+          <div><b>Turn length</b><p class="muted small">Time per team per turn</p></div>
+          <div class="stepper"><button data-action="time-dec" aria-label="Less time">&minus;</button><output id="time-val">60s</output><button data-action="time-inc" aria-label="More time">+</button></div>
+        </div>
+        <div class="setting">
+          <div><b>Words per player</b><p class="muted small">Person, place, or thing</p></div>
+          <div class="stepper"><button data-action="words-dec" aria-label="Fewer words">&minus;</button><output id="words-val">3</output><button data-action="words-inc" aria-label="More words">+</button></div>
+        </div>
+        <div class="setting">
+          <div><b>Allow skips</b><p class="muted small">Skipped words go back in the bowl</p></div>
+          <label class="switch"><input type="checkbox" id="allow-skip" checked><span></span></label>
+        </div>
+        <div class="setting">
+          <div><b>Round length</b><p class="muted small" id="round-mode-desc">Teams keep alternating until the bowl is empty</p></div>
+          <div class="seg" role="radiogroup">
+            <button class="on" data-action="mode-empty" role="radio">Until empty</button>
+            <button data-action="mode-one" role="radio">1 turn each</button>
+          </div>
+        </div>
+      </div>
+      <footer class="foot"><button class="btn btn-primary" data-action="to-players">Next: Add Players</button></footer>
+    </section>
+
+    <!-- SETUP: PLAYERS -->
+    <section class="screen" id="screen-players">
+      <header class="bar"><button class="icon-btn" data-action="to-teams" aria-label="Back">&#8249;</button><h2>Players</h2><span class="step">2 / 2</span></header>
+      <div class="scroll">
+        <div class="bowl-meter"><div class="bowl-mini"><div class="bowl-fill" id="bowl-fill"></div></div><div><b id="bowl-count">0 words</b><p class="muted small">in the fishbowl</p></div></div>
+        <div class="team-cols">
+          <div class="team-col team-a"><h3 class="team-a-label">Team 1</h3><ul id="list-a" class="player-list"></ul></div>
+          <div class="team-col team-b"><h3 class="team-b-label">Team 2</h3><ul id="list-b" class="player-list"></ul></div>
+        </div>
+        <button class="btn btn-secondary" data-action="add-player">+ Add Player</button>
+        <button class="btn btn-ghost small-btn" data-action="shuffle-teams">Shuffle teams randomly</button>
+        <p class="muted small center" id="players-hint">Each team needs at least 2 players.</p>
+      </div>
+      <footer class="foot"><button class="btn btn-primary" id="btn-start" data-action="start-game" disabled>Fill the Bowl &amp; Start</button></footer>
+    </section>
+
+    <!-- ADD PLAYER -->
+    <section class="screen" id="screen-add">
+      <header class="bar"><button class="icon-btn" data-action="cancel-add" aria-label="Cancel">&#8249;</button><h2 id="add-title">New Player</h2><span></span></header>
+      <div class="scroll">
+        <label class="field"><span>Your name</span><input id="player-name" maxlength="16" autocomplete="off" placeholder="Name"></label>
+        <div class="field"><span>Your team</span>
+          <div class="team-pick">
+            <button class="pick-a on" data-action="pick-a"><span class="team-a-label">Team 1</span></button>
+            <button class="pick-b" data-action="pick-b"><span class="team-b-label">Team 2</span></button>
+          </div>
+        </div>
+        <div class="secret-note">Keep your words secret. Nobody else should see this screen.</div>
+        <div id="word-inputs"></div>
+        <p class="error hidden" id="add-error"></p>
+      </div>
+      <footer class="foot"><button class="btn btn-primary" data-action="save-player">Drop in the Bowl</button></footer>
+    </section>
+
+    <!-- ROUND INTRO -->
+    <section class="screen" id="screen-round">
+      <div class="center-wrap">
+        <div class="round-badge" id="round-badge">Round 1</div>
+        <h1 class="round-title" id="round-title">Describe It</h1>
+        <p class="round-rule" id="round-rule"></p>
+        <div class="round-icon" id="round-icon"></div>
+        <div class="scoreline" id="round-scoreline"></div>
+        <button class="btn btn-primary btn-xl" data-action="round-go">Let's Go</button>
+      </div>
+    </section>
+
+    <!-- PASS PHONE -->
+    <section class="screen" id="screen-pass">
+      <header class="bar"><button class="icon-btn" data-action="menu" aria-label="Menu">&#9776;</button><h2 id="pass-round">Round 1</h2><span class="pill" id="pass-left"></span></header>
+      <div class="center-wrap">
+        <p class="muted">Pass the phone to</p>
+        <h1 class="pass-name" id="pass-name">Player</h1>
+        <div class="team-chip" id="pass-team">Team</div>
+        <p class="pass-rule" id="pass-rule"></p>
+        <div class="scoreline" id="pass-scoreline"></div>
+        <button class="btn btn-primary btn-xl" data-action="start-turn">Start My Minute</button>
+        <p class="muted small" id="pass-carry"></p>
+      </div>
+    </section>
+
+    <!-- TURN -->
+    <section class="screen" id="screen-turn">
+      <header class="bar turn-bar">
+        <span class="pill" id="turn-round">R1</span>
+        <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="prog" id="timer-prog" cx="50" cy="50" r="44"/></svg><b id="timer-num">60</b></div>
+        <span class="pill" id="turn-left">0 left</span>
+      </header>
+      <div class="turn-body">
+        <p class="turn-rule" id="turn-rule">Describe it</p>
+        <div class="word-card" id="word-card"><span id="word-text">Word</span></div>
+        <p class="turn-got">Got this turn: <b id="turn-got">0</b></p>
+      </div>
+      <footer class="turn-foot">
+        <button class="btn btn-skip" id="btn-skip" data-action="skip">Skip</button>
+        <button class="btn btn-got" data-action="got">Got It!</button>
+      </footer>
+      <button class="pause-btn" data-action="pause" aria-label="Pause">&#10074;&#10074;</button>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <div class="overlay hidden" id="overlay-pause">
+      <div class="sheet">
+        <h2>Paused</h2>
+        <p class="muted">The word is hidden while paused.</p>
+        <button class="btn btn-primary" data-action="resume-turn">Resume</button>
+        <button class="btn btn-ghost" data-action="end-turn-early">End Turn Now</button>
+      </div>
+    </div>
+
+    <!-- MENU OVERLAY -->
+    <div class="overlay hidden" id="overlay-menu">
+      <div class="sheet">
+        <h2>Game Menu</h2>
+        <button class="btn btn-secondary" data-action="close-menu">Back to Game</button>
+        <button class="btn btn-ghost" data-action="show-scores">Scoreboard</button>
+        <button class="btn btn-ghost danger" data-action="quit">Quit Game</button>
+      </div>
+    </div>
+
+    <!-- TURN SUMMARY -->
+    <section class="screen" id="screen-summary">
+      <header class="bar"><span></span><h2 id="sum-title">Time's Up!</h2><span></span></header>
+      <div class="scroll">
+        <div class="big-score"><b id="sum-count">0</b><span id="sum-team">for Team</span></div>
+        <p class="muted small center">Tap a word to undo it if it was a mistake.</p>
+        <ul class="got-list" id="sum-list"></ul>
+        <div class="scoreline" id="sum-scoreline"></div>
+      </div>
+      <footer class="foot"><button class="btn btn-primary" data-action="after-summary" id="btn-after-summary">Next Team</button></footer>
+    </section>
+
+    <!-- ROUND OVER / SCOREBOARD -->
+    <section class="screen" id="screen-scores">
+      <header class="bar"><span></span><h2 id="scores-title">Round Over</h2><span></span></header>
+      <div class="scroll">
+        <div id="scores-winner" class="winner hidden"></div>
+        <table class="score-table" id="score-table"></table>
+        <div id="score-words"></div>
+      </div>
+      <footer class="foot" id="scores-foot"></footer>
+    </section>
+
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
