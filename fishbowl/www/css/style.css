@@ -70,7 +70,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .screen {
   position: absolute; inset: 0;
   display: none; flex-direction: column;
-  padding: calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 16px);
+  padding: calc(var(--safe-t) + 8px) max(16px, env(safe-area-inset-right, 0px)) calc(var(--safe-b) + 16px) max(16px, env(safe-area-inset-left, 0px));
 }
 .screen.active { display: flex; animation: enter .28s ease-out; }
 @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -97,6 +97,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .btn-secondary { background: var(--glass-2); border: 2px dashed rgba(191, 239, 255, .4); }
 .btn-ghost { background: var(--glass); }
 .btn-ghost.danger { color: var(--danger); }
+.btn-primary.danger-fill { background: linear-gradient(180deg, #ff8394, #e8455c); color: #3a0610; box-shadow: 0 8px 24px rgba(255, 93, 115, .3), inset 0 -3px 0 rgba(0,0,0,.15); }
 .btn-xl { min-height: 64px; font-size: 1.25rem; }
 .small-btn { min-height: 44px; font-size: .95rem; font-weight: 700; margin-top: 10px; }
 

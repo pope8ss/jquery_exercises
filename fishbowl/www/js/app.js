@@ -138,6 +138,15 @@
   }
   function overlay(id, on) { $(id).classList.toggle('hidden', !on); }
 
+  // In-app confirmation (native dialogs are blocked in some web views).
+  var pendingConfirm = null;
+  function ask(msg, okLabel, fn) {
+    $('confirm-msg').textContent = msg;
+    $('confirm-ok').textContent = okLabel;
+    pendingConfirm = fn;
+    overlay('overlay-confirm', true);
+  }
+
   function applyTeamNames() {
     var a = S ? S.teams[0] : prefs.teams[0], b = S ? S.teams[1] : prefs.teams[1];
     document.querySelectorAll('.team-a-label').forEach(function (el) { el.textContent = a; });
@@ -580,10 +589,9 @@
   var actions = {
     'new-game': function () {
       var saved = load(STORE_KEY);
-      if (saved && saved.phase && saved.phase !== 'teams' && !window.confirm('Start over? The game in progress will be lost.')) return;
-      drop(STORE_KEY);
-      S = newGame();
-      renderTeams();
+      var go = function () { drop(STORE_KEY); S = newGame(); renderTeams(); };
+      if (saved && saved.phase && saved.phase !== 'teams') return ask('Start a new game? The game in progress will be lost.', 'Start Over', go);
+      go();
     },
     'resume': resume,
     'show-rules': function () { show('rules'); },
@@ -611,10 +619,11 @@
     'pick-b': function () { editing.team = 1; renderPick(); },
     'save-player': savePlayer,
     'remove-player': function () {
-      if (!window.confirm('Remove this player and their words?')) return;
-      S.players = S.players.filter(function (p) { return p.id !== editing.id; });
-      editing = null;
-      renderPlayers();
+      ask('Remove this player and their words?', 'Remove', function () {
+        S.players = S.players.filter(function (p) { return p.id !== editing.id; });
+        editing = null;
+        renderPlayers();
+      });
     },
     'shuffle-teams': shuffleTeams,
     'start-game': function () {
@@ -637,12 +646,13 @@
     'show-scores': function () { overlay('overlay-menu', false); scoresReturn = current; renderScores(true); },
     'scores-back': function () { show(scoresReturn || 'pass'); },
     'quit': function () {
-      if (!window.confirm('Quit this game? Scores will be lost.')) return;
       overlay('overlay-menu', false);
-      stopTimer();
-      drop(STORE_KEY);
-      S = null;
-      renderHome();
+      ask('Quit this game? Scores will be lost.', 'Quit Game', function () {
+        stopTimer();
+        drop(STORE_KEY);
+        S = null;
+        renderHome();
+      });
     },
     'rematch': function () { startGame(); },
     'replay-new': function () {
@@ -653,6 +663,12 @@
       renderPlayers();
       $('btn-start').disabled = true;
     },
+    'confirm-ok': function () {
+      var fn = pendingConfirm; pendingConfirm = null;
+      overlay('overlay-confirm', false);
+      if (fn) fn();
+    },
+    'confirm-cancel': function () { pendingConfirm = null; overlay('overlay-confirm', false); },
     'finish': function () { drop(STORE_KEY); S = null; renderHome(); }
   };
 
@@ -683,6 +699,7 @@
   var AppPlugin = plugin('App');
   if (AppPlugin) {
     AppPlugin.addListener('backButton', function () {
+      if (!$('overlay-confirm').classList.contains('hidden')) return actions['confirm-cancel']();
       if (!$('overlay-menu').classList.contains('hidden')) return overlay('overlay-menu', false);
       if (!$('overlay-pause').classList.contains('hidden')) return;
       switch (current) {
