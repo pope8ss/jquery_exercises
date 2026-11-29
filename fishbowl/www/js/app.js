@@ -223,16 +223,29 @@
     var a = teamPlayers(0).length, b = teamPlayers(1).length;
     editing = { id: p ? p.id : null, team: p ? p.team : (a <= b ? 0 : 1) };
     $('add-title').textContent = p ? 'Edit Player' : 'New Player';
-    $('player-name').value = p ? p.name : '';
-    var hints = ['A person', 'A place', 'A thing', 'Person, place, or thing', 'Person, place, or thing'];
+    var form = uid(); // fresh field names each time so the browser can't refill old entries
+    var nameEl = $('player-name');
+    nameEl.setAttribute('name', 'n-' + form);
     var html = '';
     for (var i = 0; i < S.settings.words; i++) {
       html += '<div class="word-row"><span class="num">' + (i + 1) + '</span>' +
-        '<input type="text" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" ' +
-        'placeholder="' + hints[i % hints.length] + '" value="' + (p && p.words[i] ? esc(p.words[i]) : '') + '"></div>';
+        '<input type="text" id="w-' + form + '-' + i + '" name="w-' + form + '-' + i + '" maxlength="40" ' +
+        'autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" ' +
+        'placeholder="Person, place, or thing"></div>';
     }
     if (p) html += '<button class="btn btn-ghost danger small-btn" data-action="remove-player">Remove Player</button>';
     $('word-inputs').innerHTML = html;
+    var fill = function () {
+      nameEl.value = p ? p.name : '';
+      document.querySelectorAll('#word-inputs input').forEach(function (el, i) {
+        el.value = p && p.words[i] ? p.words[i] : '';
+      });
+    };
+    fill();
+    // Some mobile browsers restore earlier values after render; clear again once it settles.
+    addTyped = false;
+    var refill = function () { if (!addTyped) fill(); };
+    if (!p) { setTimeout(refill, 0); setTimeout(refill, 120); }
     $('add-error').classList.add('hidden');
     renderPick();
     show('add');
@@ -241,6 +254,12 @@
   function renderPick() {
     document.querySelector('.pick-a').classList.toggle('on', editing.team === 0);
     document.querySelector('.pick-b').classList.toggle('on', editing.team === 1);
+  }
+  var addTyped = false;
+  $('screen-add').addEventListener('input', function () { addTyped = true; });
+  function clearAddForm() {
+    $('player-name').value = '';
+    $('word-inputs').innerHTML = '';
   }
   function addError(msg) { var e = $('add-error'); e.textContent = msg; e.classList.remove('hidden'); }
   function savePlayer() {
@@ -271,6 +290,7 @@
       S.players.push({ id: uid(), name: name, team: editing.team, words: words });
     }
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
+    clearAddForm();
     toast(editing.id ? 'Saved' : 'Words dropped in the bowl! Pass the phone on.');
     editing = null;
     renderPlayers();
@@ -614,7 +634,7 @@
     'to-teams': function () { renderTeams(); },
     'add-player': function () { openAdd(null); },
     'edit-player': function (el) { openAdd(el.getAttribute('data-id')); },
-    'cancel-add': function () { editing = null; renderPlayers(); },
+    'cancel-add': function () { editing = null; clearAddForm(); renderPlayers(); },
     'pick-a': function () { editing.team = 0; renderPick(); },
     'pick-b': function () { editing.team = 1; renderPick(); },
     'save-player': savePlayer,
@@ -622,6 +642,7 @@
       ask('Remove this player and their words?', 'Remove', function () {
         S.players = S.players.filter(function (p) { return p.id !== editing.id; });
         editing = null;
+        clearAddForm();
         renderPlayers();
       });
     },

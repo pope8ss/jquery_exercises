@@ -5,7 +5,7 @@ A pass-and-play party word game for iPhone and Android. One phone, two teams, th
 ## How the game works
 
 1. **Teams.** Name your two teams and pick settings.
-2. **Players.** Each player adds their name, picks a team, and secretly enters 3 words (a person, place, or thing). Every word goes into the fishbowl.
+2. **Players.** Each player adds their name, picks a team, and secretly enters 3 words. Each one can be any person, place, or thing. Every word goes into the fishbowl.
 3. **Play.** Teams alternate turns. The phone tells you who's up. You get **1 minute** to get your own team to guess as many words as you can. Tap **Got It!** and the word is saved for your team and a new one is drawn. Tap **Skip** to put a word back.
 4. **Three rounds, same words:**
    - **Round 1, Describe It:** say anything except the word.
